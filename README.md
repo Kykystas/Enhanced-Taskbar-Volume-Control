@@ -44,6 +44,10 @@ This builds the executable, embeds the multi-size icon and copies the startup sc
 
 Some tests inspect the local Windows taskbar and create an offscreen meter; they need an interactive Windows session with Explorer. No test changes a real application's volume.
 
+## License
+
+This Rust implementation is distributed under the [MIT License](LICENSE), copyright © 2026 Kykystas (Stanislav Kosolapov). Third-party dependencies retain their respective licenses; see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
 ## Credits
 
 Thanks to [srmrkN/TaskbarVolumeControl](https://github.com/srmrkN/TaskbarVolumeControl), the original inspiration. This is a separate Rust rewrite developed from the behavior of an earlier installed version, not an official release or fork of the current upstream project. The upstream README describes an MIT license. No upstream executable, icon or C# source is bundled here.

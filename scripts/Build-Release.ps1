@@ -18,7 +18,7 @@ try {
  $exe=Join-Path $dist 'EnhancedTaskbarVolumeControl.exe'
  Copy-Item -LiteralPath "$root\target\release\enhanced-taskbar-volume-control.exe" -Destination $exe -Force
  & "$PSScriptRoot\Embed-Icon.ps1" -Exe $exe -Ico "$root\assets\volume-scroll.ico"
- Copy-Item -LiteralPath "$PSScriptRoot\Enable-Autostart.bat","$PSScriptRoot\Disable-Autostart.bat","$PSScriptRoot\Quick-start.txt","$root\THIRD-PARTY-NOTICES.txt" -Destination $dist -Force
+ Copy-Item -LiteralPath "$PSScriptRoot\Enable-Autostart.bat","$PSScriptRoot\Disable-Autostart.bat","$PSScriptRoot\Quick-start.txt","$root\THIRD-PARTY-NOTICES.txt","$root\LICENSE" -Destination $dist -Force
  Write-Host "Release prepared in $dist"
  Get-FileHash -LiteralPath $exe
 }finally{Pop-Location; $env:CARGO_ENCODED_RUSTFLAGS=$oldFlags}
