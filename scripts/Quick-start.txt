@@ -1,0 +1,20 @@
+Enhanced Taskbar Volume Control
+===============================
+Windows 11 x64 (tested on Windows 11).
+
+1. Extract the whole ZIP to a folder you want to keep.
+2. Run EnhancedTaskbarVolumeControl.exe once. The turquoise mouse/volume
+   icon appears in your system tray (look under the ^ arrow if hidden).
+3. Hover over the taskbar button of an app and scroll up/down.
+4. Right-click the tray icon to change the volume step or exit.
+5. Double-click Enable-Autostart.bat to start it automatically at sign-in.
+   Disable-Autostart.bat removes that shortcut. No administrator required.
+
+Close the original Taskbar Volume Control or other per-app scroll utilities
+before using this one. An app needs a recognizable Windows audio session.
+System-wide volume and mute are left alone. Some audio drivers or apps may
+take longer to apply the volume; the indicator displays the requested level
+without waiting for each slow write.
+
+Source: https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control
+Original project: https://github.com/srmrkN/TaskbarVolumeControl

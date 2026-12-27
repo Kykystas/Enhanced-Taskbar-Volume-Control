@@ -1,0 +1,6 @@
+/target/
+/dist/
+/research/
+/*.log
+*.tmp
+.env
