@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
- [string]$Version='0.2.0',
+ [string]$Version='0.2.1',
+ [string]$VerifiedStandardExe,
  [string]$VerifiedBrowserExe,
  [string]$VerifiedHostExe
 )
@@ -15,7 +16,7 @@ if($VerifiedBrowserExe){
  # The v0.2.0 release intentionally preserves these exact real-browser QA artifacts.
  $expectedMain='81E3F43C98AB0D30D941D8C23229357F1E6EDB218D89B5D3D7B722EF19700C4E'
  $expectedHost='2C13E7FD3A6CF250CB65836380DDB7CD6124F04BE98F1279D328C24688ACCBC0'
- if($Version -ne '0.2.0' -or (Get-FileHash -LiteralPath $VerifiedBrowserExe).Hash -ne $expectedMain -or (Get-FileHash -LiteralPath $VerifiedHostExe).Hash -ne $expectedHost){throw 'Verified release binary hash mismatch.'}
+ if($Version -notin @('0.2.0','0.2.1') -or (Get-FileHash -LiteralPath $VerifiedBrowserExe).Hash -ne $expectedMain -or (Get-FileHash -LiteralPath $VerifiedHostExe).Hash -ne $expectedHost){throw 'Verified release binary hash mismatch.'}
  if((Get-FileHash -LiteralPath (Join-Path $browser 'browser-extension\background.js')).Hash -ne '8E8F0CFAC3DDD3CB4222FBC52DF7F05BEDF7E386ECDB8150FD3F9EBBC93452E2'){throw 'Verified extension hash mismatch.'}
 }
 New-Item -ItemType Directory -Force $packages|Out-Null
@@ -23,7 +24,8 @@ $stage=Join-Path $root "target-browser\release-pack-$([guid]::NewGuid().ToString
 $stdStage=Join-Path $stage 'standard';$browserStage=Join-Path $stage 'browser'
 foreach($dir in @($stdStage,$browserStage)){New-Item -ItemType Directory -Force $dir|Out-Null}
 foreach($entry in @('EnhancedTaskbarVolumeControl.exe','Enable-Autostart.bat','Disable-Autostart.bat','Quick-start.txt','LICENSE','THIRD-PARTY-NOTICES.txt')){Copy-Item -LiteralPath (Join-Path $standard $entry) -Destination $stdStage}
-foreach($entry in @('EnhancedTaskbarVolumeControl-Browser.exe','etvc-browser-host.exe','Register-BrowserHost.ps1','Enable-Browser-Autostart.bat','Disable-Browser-Autostart.bat','browser-extension','LICENSE','THIRD-PARTY-NOTICES.txt')){Copy-Item -LiteralPath (Join-Path $browser $entry) -Destination $browserStage -Recurse}
+foreach($entry in @('EnhancedTaskbarVolumeControl-Browser.exe','etvc-browser-host.exe','etvc-browser-register.exe','Register-Browser.bat','Unregister-Browser.bat','Register-BrowserHost.ps1','Enable-Browser-Autostart.bat','Disable-Browser-Autostart.bat','browser-extension','LICENSE','THIRD-PARTY-NOTICES.txt')){Copy-Item -LiteralPath (Join-Path $browser $entry) -Destination $browserStage -Recurse}
+if($VerifiedStandardExe){if((Get-FileHash -LiteralPath $VerifiedStandardExe).Hash -ne '7245982CCDB09ABF37F4DD1E82A1D00F8A8221AB3F5021B65A3B4F5F4175ADBF'){throw 'Verified Standard hash mismatch.'};Copy-Item -LiteralPath $VerifiedStandardExe -Destination (Join-Path $stdStage 'EnhancedTaskbarVolumeControl.exe') -Force}
 if($VerifiedBrowserExe){Copy-Item -LiteralPath $VerifiedBrowserExe -Destination (Join-Path $browserStage 'EnhancedTaskbarVolumeControl-Browser.exe') -Force;Copy-Item -LiteralPath $VerifiedHostExe -Destination (Join-Path $browserStage 'etvc-browser-host.exe') -Force}
 foreach($doc in @('README.md','README.ru.md')){Copy-Item -LiteralPath (Join-Path $root $doc) -Destination $stdStage;Copy-Item -LiteralPath (Join-Path $root $doc) -Destination $browserStage}
 foreach($doc in @('BROWSER-EDITION.md','QUICKSTART-RU.md','QA-MATRIX.md')){Copy-Item -LiteralPath (Join-Path $root $doc) -Destination $browserStage}

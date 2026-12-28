@@ -9,6 +9,7 @@ try{
   ,@('test','--bin','enhanced-taskbar-volume-control','--offline','--','--skip','taskbar::tests::actual_taskbar_benchmark','--skip','ui::tests::offscreen_window_keeps_handle_and_foreground','--skip','taskbar::latency_probe::app_identity_stability')
   ,@('test','--features','browser-edition','--bin','enhanced-taskbar-volume-control','browser::tests','--offline')
   ,@('test','--features','browser-edition','--bin','etvc-browser-host','--offline')
+  ,@('test','--features','browser-edition','--bin','etvc-browser-register','--offline')
   ,@('check','--bin','enhanced-taskbar-volume-control','--offline')
  )){
   & cargo @arguments
@@ -31,6 +32,7 @@ try{
   if(-not $process.WaitForExit(15000)){Stop-Process -Id $process.Id -Force;throw 'Native host mock harness timed out.'}
   if($process.ExitCode){Get-Content $err;throw 'Native host mock harness failed.'}
   Get-Content (Join-Path $qa 'harness.log')
+  & (Join-Path $root 'tests\registration-batch-smoke.ps1')
  }
  Write-Host 'Pure Rust/JS and mock-native tests passed. Real browser QA is separate.'
 }finally{Pop-Location}

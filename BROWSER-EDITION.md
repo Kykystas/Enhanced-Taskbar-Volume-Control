@@ -4,18 +4,23 @@
 
 ## Setup
 
-1. Close the Standard app from its tray menu (do not change its startup settings). Browser Edition intentionally shares its single-instance mutex to avoid double adjustment.
-2. Extract the Browser Edition ZIP to a persistent local folder you control.
-3. Launch EnhancedTaskbarVolumeControl-Browser.exe.
-4. Open your intended Chromium browser's extensions manager. Turn on developer mode, use **Load unpacked** and select the included browser-extension folder. Verify the extension ID there.
-5. In PowerShell, from the extracted folder, run (substitute the ID displayed in the browser):
+1. Close Standard or any other mouse-wheel volume utility from its tray menu (do not change its startup settings). Browser Edition intentionally shares its single-instance mutex to avoid double adjustment.
+2. Extract the whole ZIP to a persistent local folder you control.
+3. Open your intended browser's extensions manager (Chrome: `chrome://extensions`, Yandex: `browser://extensions`). Turn on developer mode, use **Load unpacked** and select `browser-extension`.
+4. Double-click `Register-Browser.bat`. Select one or more browser numbers, or `A` for all detected installations, then confirm `Y`. It validates the public key's derived ID, confirms the bundled extension ID, and registers the local companion for your selected browsers. It runs without PowerShell or administrator rights. Some Chromium browsers use the shared Chrome NativeMessagingHosts location; this is explained before confirming.
+5. Launch `EnhancedTaskbarVolumeControl-Browser.exe`. Hover over a native tab briefly, then scroll.
 
-   .\Register-BrowserHost.ps1 -ExtensionId <32-letter-ID> -HostExe .\etvc-browser-host.exe
+The helper refuses to replace a different registered installation. Unregister the old folder first or update in the same folder after closing the app. It does not install extensions or change browser settings.
 
-   This registers only this companion and that exact extension origin for Chromium-family browser native messaging under the current user. It does not install or force the extension into any browser. The bundled manifest carries a public key to keep the unpacked extension ID stable.
+### Advanced PowerShell registration (optional)
 
-6. Open two pages playing HTML audio/video, move the pointer over a native browser tab, pause briefly for targeting (about 100–300 ms), and scroll vertically by a notch. The app shows the target and resulting percentage without selecting the tab. Scroll up to raise, down to lower. The default step is 5%; change it in the tray menu.
+For automation or a different explicit extension ID, the original helper remains available. From PowerShell in the extracted folder:
 
+```powershell
+.\Register-BrowserHost.ps1 -ExtensionId pfflpmicoblhempodcdkdbhankjgnddm -HostExe .\etvc-browser-host.exe -Browsers Chrome,Yandex
+```
+
+Only use a different ID if the browser actually displays it for a separately authorized extension; the default bundled ID is validated automatically by the native helper. Omit PowerShell entirely when using the normal double-click installer. Do not change execution policy to run the optional script.
 ## Scope and limitations
 
 - 100% is the website player's normal volume (not maximum Windows volume); 50% multiplies each HTML audio/video element's own volume by one half. There is no gain boost. At 100% the extension releases its media observers. A newly started stream/element in the already-controlled frame uses the same multiplier; an iframe created later or a closed shadow root may not receive the multiplier until another adjustment. Website volume controls remain separate; some websites read/modify the effective element volume themselves, so the baseline interaction may differ.
@@ -33,12 +38,9 @@ Permission justifications: tabs = match native title & window to exact tab, nati
 ## Build and uninstall
 
 PowerShell: scripts\Build-BrowserEdition.ps1 -Offline produces dist-browser independently of Standard. Standard uses its unchanged build script. Do not launch Browser Edition and Standard simultaneously.
-Close Browser Edition and disable/remove the browser extension, then run (same directory and ID):
+Disable tab control in the extension popup, then remove the extension and close Browser Edition. Double-click `Unregister-Browser.bat` from the same directory and confirm; it removes only matching native host default registry values for this folder. The optional advanced PowerShell registration command can also be run with `-Unregister` and the same ID/browser list.
 
-.\Register-BrowserHost.ps1 -ExtensionId <32-letter-ID> -HostExe .\etvc-browser-host.exe -Unregister
-
-Only matching host registrations are removed. Do not delete the Standard settings or autostart shortcut. No uninstall registry entry or autostart is installed automatically by this preview. Optionally run Enable-Browser-Autostart.bat only after explicitly disabling Standard's autostart. Disable-Browser-Autostart.bat removes only a matching Browser Edition shortcut.
-
+Do not delete the Standard settings or autostart shortcut. No uninstall registry entry or autostart is installed automatically. Optionally run Enable-Browser-Autostart.bat only after explicitly disabling Standard's autostart. Disable-Browser-Autostart.bat removes only a matching Browser Edition shortcut.
 ## Automated checks (no real browser claims)
 
 - scripts\Test-BrowserEdition.ps1 runs these checks plus a mock browser-parent/native host executable round-trip. Individual commands:

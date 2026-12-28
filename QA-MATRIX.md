@@ -40,6 +40,7 @@ Vertical layouts, nonstandard tab bars, multiple monitors/mixed DPI, and actual 
 - Standard executable pure audio/pipeline/UI-model tests: 13/13 passed. Three desktop-interaction tests were intentionally excluded from the non-interactive regression suite.
 - Browser Edition Rust matching/IPC tests: 15/15 including exact Edge memory label and Yandex accessibility class checks.
 - Native host framing/validation tests: 8/8 passed.
+- v0.2.1 native registration helper: 6/6 tests passed, including SHA-256 ID derivation, browser selection/scope, conflict preflight and rollback, matching-only removal and a real registry read/write/delete using a dedicated temporary test key (removed after testing). Both batch entry points tested in a folder with spaces in dry-run mode; wrong browser selection and a tampered public key failed without writing a manifest.
 - JS mocked lifecycle and privacy regressions: 10/10 passed.
 - Native executable test with a mock browser-parent process: three real stdio/native-framing and authenticated loopback exchanges without reconnect, passed.
 - Standard default feature build check passed. The new release retains the Standard build without Browser Edition features. Real Windows taskbar interaction was not exercised in this browser QA matrix.
@@ -47,4 +48,4 @@ Vertical layouts, nonstandard tab bars, multiple monitors/mixed DPI, and actual 
 
 ## Known limitations and release gates
 
-See BROWSER-EDITION.md. HTMLMediaElement volume is a relative multiplier, not a universal tab mixer. WebAudio-only applications, DRM/protected pages, inaccessible frames, changing custom tab structures, ambiguous titles or private windows are not guaranteed/are intentionally excluded. First cold-hover scroll can pass through until exact capability is confirmed. The release provides manual unpacked extension installation. No public compatibility claim should exceed verified browser/version/layout combinations.
+See BROWSER-EDITION.md. HTMLMediaElement volume is a relative multiplier, not a universal tab mixer. WebAudio-only applications, DRM/protected pages, inaccessible frames, changing custom tab structures, ambiguous titles or private windows are not guaranteed/are intentionally excluded. First cold-hover scroll can pass through until exact capability is confirmed. The release provides manual unpacked extension installation. v0.2.1 contains the same verified Browser Edition and Standard runtime bytes, adding a separately tested native registrar and batch launchers. No public compatibility claim should exceed verified browser/version/layout combinations.

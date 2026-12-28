@@ -14,7 +14,7 @@
 | Scroll on an individual browser tab | — | Yes, with companion extension |
 | Browser extension required | No | Yes |
 | System master volume unchanged | Yes | Yes |
-| Download (Windows x64) | [Standard ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.0/Enhanced-Taskbar-Volume-Control-0.2.0-win-x64.zip) | [Browser Edition ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.0/Enhanced-Taskbar-Volume-Control-Browser-Edition-0.2.0-win-x64.zip) |
+| Download (Windows x64) | [Standard ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.1/Enhanced-Taskbar-Volume-Control-0.2.1-win-x64.zip) | [Browser Edition ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.1/Enhanced-Taskbar-Volume-Control-Browser-Edition-0.2.1-win-x64.zip) |
 
 [Latest release and SHA-256 checksums](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/latest)
 
@@ -43,28 +43,23 @@ The Windows app detects the native browser tab under the mouse, while the extens
 
 ### Install the bundled unpacked extension
 
-The **Browser Edition ZIP** contains both executables and the complete local extension. Install the bundled unpacked extension manually in your browser. No store account or separate download is required.
+The **Browser Edition ZIP** contains the Windows application, native host, registration helper and complete local extension. Install the bundled unpacked extension manually in your browser. No store account or separate download is required.
 
-1. Exit Standard and any other wheel-volume utility. Extract Browser Edition to a permanent folder; run `EnhancedTaskbarVolumeControl-Browser.exe`.
-2. Open the extensions manager in your browser (Chrome: `chrome://extensions`, Yandex: `browser://extensions`; other browsers: their own extensions manager).
-3. Enable **Developer mode**, choose **Load unpacked**, and select the `browser-extension` folder from the extracted ZIP.
-4. Check the visible extension ID. For the included unpacked development package it is `pfflpmicoblhempodcdkdbhankjgnddm`. From PowerShell in the extracted folder register the local companion:
+1. Exit Standard and any other wheel-volume utility. Extract the **whole ZIP** to a permanent folder.
+2. Open your browser's extensions manager (Chrome: `chrome://extensions`, Yandex: `browser://extensions`; other browsers: their own extensions manager).
+3. Turn on **Developer mode**, choose **Load unpacked**, and select `browser-extension` from the extracted ZIP.
+4. Double-click **`Register-Browser.bat`**. Enter the number of your browser (or several numbers, such as `1,8`), then `Y` to confirm. `A` selects all browsers found in standard installation locations. The helper validates the included extension ID automatically and registers its local host only for the selected browsers and any required shared Chromium registry location. No admin rights, PowerShell command, or extension ID lookup is needed.
+5. Run `EnhancedTaskbarVolumeControl-Browser.exe`. Open a page playing regular HTML audio/video, hover its tab for a few hundred milliseconds, and scroll. The extension popup displays connection and enable status.
 
-   ```powershell
-   .\Register-BrowserHost.ps1 -ExtensionId pfflpmicoblhempodcdkdbhankjgnddm -HostExe .\etvc-browser-host.exe -Browsers Chrome,Yandex
-   ```
-
-   Replace `Chrome,Yandex` with the browser names you actually use (`'Chrome Beta'`, `Edge`, `Brave`, `Vivaldi`, `Opera`, `'Opera GX'`, `Yandex`, `Chrome`). The script registers the exact extension origin for the current Windows user; it does not force-install the extension or change other extensions. Do not weaken your browser or PowerShell security settings to install it.
-5. Open a page playing regular HTML audio/video, hover the tab briefly (a few hundred milliseconds), and scroll. The extension popup displays connection and enable status. No tab switching is needed.
-
+The native registration helper does not install extensions, change browser settings, weaken security policy, or enable autostart. If a previous version was registered from another folder, run its unregister helper (or use its advanced registration script with `-Unregister`) before registering the new folder. To update in place, exit the app and preserve the existing extraction path.
 ### Disable or remove
 
 - Disable tab control from the extension popup first, to restore its media gains to 100%; reload any previously affected page if needed.
 - Remove the extension in your browser. Exit Browser Edition from its tray menu.
-- To remove matching companion registrations, run the same registration command with `-Unregister` and the same browser list and ID.
+- Double-click `Unregister-Browser.bat` and confirm. It removes only matching native host entries for this extracted folder.
 - Optional `Enable-Browser-Autostart.bat` / `Disable-Browser-Autostart.bat` manage the separate Browser Edition shortcut. Disable any existing Standard or original-utility autostart before enabling Browser Edition. To go back, exit Browser Edition and run Standard again.
 
-[Detailed Browser Edition setup, permission rationale, troubleshooting and removal](BROWSER-EDITION.md).
+[Detailed Browser Edition setup, advanced PowerShell option, permission rationale and removal](BROWSER-EDITION.md).
 
 ## Browser compatibility: real Windows tests
 
