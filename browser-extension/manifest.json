@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Enhanced Taskbar Volume Control – Browser Edition",
+  "short_name": "ETVC Browser",
+  "version": "0.1.0",
+  "description": "Adjust individual browser tab media volume with the companion Windows application.",
+  "permissions": [
+    "tabs",
+    "nativeMessaging",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "ETVC Browser Edition",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsRp7db4FCu3niDEv9hQANReZ3NUM0NvatFqOABPnt7TQ5vxXx1SB1wEMSzKCGi/Y0bY9Z8A2a0nOAwoN47VfoupaArI5w3F7uOvLdrfRKZ5L4VetQr+BbgfM/qNwsfGiYtTU+sOh3H1+GSzKTixxmANchsR9J+E//hzMLw3mhIyaUasE7s+0VvOl26tkZ3Lllw3EFfeVSVDldppn/DHH+NMOEYiJ+iLPyi9bg/9xiMBEavN6RF1y1kZwrkSxyWdwz7/3qytHw/CNybkdddUYaqaQw+QogZBO3MwyFf2PmzZqnkRkRKCLr41DuNVFBmT0aLqo9ZllW0O3g9qHycR+zQIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

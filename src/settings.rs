@@ -3,7 +3,7 @@ use serde_json::{json,Value};
 
 const STEPS: [u8;7] = [1,2,3,5,10,15,20];
 fn folder() -> PathBuf {
-    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("TaskbarVolumeControl")
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join(if cfg!(feature="browser-edition") {"TaskbarVolumeControlBrowser"} else {"TaskbarVolumeControl"})
 }
 fn read(path:&PathBuf) -> Option<Value> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()

@@ -239,9 +239,13 @@ impl TaskbarResolver {
 }
 
 unsafe extern "system" fn wheel_callback(code:i32,w:WPARAM,l:LPARAM)->LRESULT {
+    #[cfg(feature="browser-edition")]
+    if code>=0 && [WM_LBUTTONDOWN,WM_LBUTTONUP,WM_RBUTTONDOWN,WM_RBUTTONUP,WM_MBUTTONDOWN,WM_MBUTTONUP].contains(&(w.0 as u32)){crate::browser::invalidate_hover();}
     // SAFETY: WH_MOUSE_LL guarantees MSLLHOOKSTRUCT pointer while callback runs.
     if code>=0 && w.0==WM_MOUSEWHEEL as usize && l.0!=0 {
         let e=&*(l.0 as *const MSLLHOOKSTRUCT);
+        #[cfg(feature="browser-edition")]
+        if crate::browser::handle_wheel(e.pt,((e.mouseData>>16) as u16 as i16) as i32){return LRESULT(1)}
         if taskbar_root(e.pt).is_some(){
             let delta=((e.mouseData>>16) as u16 as i16) as i32;
             if let Ok(tx)=SCROLL_TX.try_lock(){

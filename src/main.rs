@@ -6,6 +6,8 @@ mod taskbar;
 mod audio;
 mod ui;
 mod diagnostics;
+#[cfg(feature="browser-edition")] mod browser;
+#[cfg(feature="browser-edition")] mod browser_bridge;
 
 use std::sync::{Arc,atomic::{AtomicBool,AtomicU8,Ordering},mpsc};
 use std::time::{Duration,Instant};
@@ -101,7 +103,12 @@ fn run()->Result<(),String> {
             }
         }
     }).map_err(|e|e.to_string())?;
-    ready_rx.recv_timeout(Duration::from_secs(8)).map_err(|e|e.to_string())??;
+    let ready=ready_rx.recv_timeout(Duration::from_secs(8)).map_err(|e|e.to_string()).and_then(|x|x);
+    #[cfg(not(feature="browser-edition"))] ready?;
+    #[cfg(feature="browser-edition")] if let Err(e)=ready {settings::log_error(&format!("Taskbar audio unavailable; browser mode continues: {e}"));}
+
+    #[cfg(feature="browser-edition")]
+    browser::start(step.clone(),ui_tx.clone(),stopped.clone())?;
     let hook=taskbar::MouseHook::start(wheel_tx)?;
     let command_stop=stopped.clone();
     let command_step=step.clone();

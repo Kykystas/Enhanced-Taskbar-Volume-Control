@@ -1,57 +1,124 @@
 # Enhanced Taskbar Volume Control
 
-<img src="assets/volume-scroll-256.png" width="72" alt="Mouse wheel and volume level icon">
+[English](README.md) · [Русский](README.ru.md)
 
-A small native Windows app: point at an application's taskbar button and scroll to change **that application's volume**, without opening the mixer or changing the system master volume.
+<img src="assets/volume-scroll-256.png" width="84" alt="Enhanced Taskbar Volume Control icon">
 
-## Download
+**Hover. Scroll. Done.** Change the volume of an individual Windows application, or an individual browser tab, without switching to it or opening a volume mixer.
 
-[Download Enhanced Taskbar Volume Control 0.1.3 (Windows x64)](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/raw/refs/heads/main/downloads/Enhanced-Taskbar-Volume-Control-0.1.3-win-x64.zip)
+## Choose your edition
 
-Extract the ZIP to a permanent folder and run `EnhancedTaskbarVolumeControl.exe`. No .NET runtime or administrator rights are needed. The turquoise tray icon may be under the hidden-icons arrow. To start it automatically at sign-in, double-click **Enable-Autostart.bat**. **Disable-Autostart.bat** reverses that change.
+|  | Standard | Browser Edition |
+|---|---|---|
+| Scroll on a Windows taskbar button | Yes | Yes |
+| Scroll on an individual browser tab | — | Yes, with companion extension |
+| Browser extension required | No | Yes |
+| System master volume unchanged | Yes | Yes |
+| Download (Windows x64) | [Standard ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.0/Enhanced-Taskbar-Volume-Control-0.2.0-win-x64.zip) | [Browser Edition ZIP](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/download/v0.2.0/Enhanced-Taskbar-Volume-Control-Browser-Edition-0.2.0-win-x64.zip) |
 
-Do not run the original or another per-app mouse-wheel volume utility at the same time.
+[Latest release and SHA-256 checksums](https://github.com/Kykystas/Enhanced-Taskbar-Volume-Control/releases/latest)
 
-## Controls
+Both editions are native Windows applications written in Rust. They require no administrator rights, .NET runtime, service or driver installation. **Run only one edition at a time** to avoid two mouse hooks acting on the same wheel input.
 
-- Scroll up/down while hovering over an application's taskbar button.
-- Right-click the tray icon: select 1%, 2%, 3%, 5%, 10%, 15% or 20% per notch (5% by default), or exit.
-- The on-screen meter updates without taking focus; the app preserves system master volume and mute.
+## Everyday controls
 
-## What makes it different
+1. Point at an application's button on the Windows taskbar (both editions), or a browser tab (Browser Edition).
+2. Scroll up to raise volume, down to lower it. The default step is 5%; change it in the tray menu.
+3. A compact, non-focus-taking volume indicator shows the result. The application or tab is not selected by this action.
 
-- Native, lightweight Rust implementation using Win32, UI Automation and Windows Core Audio.
-- Cached taskbar and audio-session lookup, with a separate mouse hook.
-- Asynchronous per-session writes: fast scrolls accumulate the desired level instead of waiting for each slow Windows volume call. The indicator shows the requested level immediately; the audio service applies it as soon as possible.
-- Multiple monitors and active audio output devices supported where the application's identity can be verified.
-- A compact custom tray icon; no services, driver installation or network requests by the application.
+Right-click the turquoise tray icon for 1%, 2%, 3%, 5%, 10%, 15% or 20% steps and Exit. If you do not see the icon, check the Windows hidden-icons arrow.
 
-## Compatibility and limitations
+## Install Standard
 
-Tested on Windows 11 x64 with two taskbars, Discord, Steam, Spotify and browsers. The tool requires an existing Windows audio session and reliable process/app identification. Unknown or ambiguous shared-host sessions are ignored rather than altering the wrong app. A cold UI Automation lookup, a changed taskbar layout, or a slow audio driver can delay the actual volume change. Windows 10 and other taskbar replacements have not been verified.
+1. Download and extract **Standard** to a permanent folder.
+2. Exit any existing copy or other mouse-wheel volume utility.
+3. Run `EnhancedTaskbarVolumeControl.exe`.
+4. Optional: `Enable-Autostart.bat` makes it start at sign-in; `Disable-Autostart.bat` reverses that specific startup entry. For removal, exit the app, disable autostart and delete its extracted folder.
 
-The app reads the original utility's volume step when no Rust preference exists. Rust settings are stored separately in `%APPDATA%\TaskbarVolumeControl\settings-rust.json`. Optional local timing diagnostics can be enabled by starting the executable with `--diagnostics`; they record only coarse app categories and timings, not audio or window contents.
+No browser change is needed for Standard. The original taskbar-only behavior remains available separately.
 
-## Build from source
+## Install Browser Edition
 
-Install stable Rust for Windows (the original build on Windows used the x86_64-pc-windows-gnu toolchain). In PowerShell:
+The Windows app detects the native browser tab under the mouse, while the extension applies the gain to eligible web audio/video elements in that tab. A normal web extension cannot receive wheel events over the browser's native tab strip by itself.
 
-    .\scripts\Build-Release.ps1
+### Install the bundled unpacked extension
 
-This builds the executable, embeds the multi-size icon and copies the startup scripts into `dist`. A regular `cargo build --release` also builds the app, but the post-build resource step gives it the custom icon.
+The **Browser Edition ZIP** contains both executables and the complete local extension. Install the bundled unpacked extension manually in your browser. No store account or separate download is required.
 
-    cargo test -- --test-threads=1
+1. Exit Standard and any other wheel-volume utility. Extract Browser Edition to a permanent folder; run `EnhancedTaskbarVolumeControl-Browser.exe`.
+2. Open the extensions manager in your browser (Chrome: `chrome://extensions`, Yandex: `browser://extensions`; other browsers: their own extensions manager).
+3. Enable **Developer mode**, choose **Load unpacked**, and select the `browser-extension` folder from the extracted ZIP.
+4. Check the visible extension ID. For the included unpacked development package it is `pfflpmicoblhempodcdkdbhankjgnddm`. From PowerShell in the extracted folder register the local companion:
 
-Some tests inspect the local Windows taskbar and create an offscreen meter; they need an interactive Windows session with Explorer. No test changes a real application's volume.
+   ```powershell
+   .\Register-BrowserHost.ps1 -ExtensionId pfflpmicoblhempodcdkdbhankjgnddm -HostExe .\etvc-browser-host.exe -Browsers Chrome,Yandex
+   ```
 
-## License
+   Replace `Chrome,Yandex` with the browser names you actually use (`'Chrome Beta'`, `Edge`, `Brave`, `Vivaldi`, `Opera`, `'Opera GX'`, `Yandex`, `Chrome`). The script registers the exact extension origin for the current Windows user; it does not force-install the extension or change other extensions. Do not weaken your browser or PowerShell security settings to install it.
+5. Open a page playing regular HTML audio/video, hover the tab briefly (a few hundred milliseconds), and scroll. The extension popup displays connection and enable status. No tab switching is needed.
 
-This Rust implementation is distributed under the [MIT License](LICENSE), copyright © 2026 Kykystas (Stanislav Kosolapov). Third-party dependencies retain their respective licenses; see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+### Disable or remove
 
-## Credits
+- Disable tab control from the extension popup first, to restore its media gains to 100%; reload any previously affected page if needed.
+- Remove the extension in your browser. Exit Browser Edition from its tray menu.
+- To remove matching companion registrations, run the same registration command with `-Unregister` and the same browser list and ID.
+- Optional `Enable-Browser-Autostart.bat` / `Disable-Browser-Autostart.bat` manage the separate Browser Edition shortcut. Disable any existing Standard or original-utility autostart before enabling Browser Edition. To go back, exit Browser Edition and run Standard again.
+
+[Detailed Browser Edition setup, permission rationale, troubleshooting and removal](BROWSER-EDITION.md).
+
+## Browser compatibility: real Windows tests
+
+The eight browser versions below were tested in isolated Windows Sandbox profiles with real native wheel input and two simultaneously playing, silent test media elements. Each run lowered **only the target background tab** from 0.60 to 0.51; the foreground tab remained at 0.80 and stayed selected. Ordinary webpage scrolling, duplicate-title safety and webpage ARIA tab imitations also passed. Chrome Stable accepted eight wheel notches 25 ms apart, with the exact final gain.
+
+| Browser | Tested version | Native tab wheel |
+|---|---|---|
+| Chrome Stable | 159.0.8154.113 | Pass |
+| Chrome Beta | 161.0.8219.4 | Pass |
+| Microsoft Edge | 159.0.4402.78 | Pass |
+| Brave | 159.1.101.68 | Pass |
+| Vivaldi | 8.3.4191.64 | Pass |
+| Opera One | 142.0.6098.63 | Pass |
+| Opera GX | 142.0.6098.68 | Pass |
+| Yandex Browser | 26.12.1.2556 | Pass |
+
+All rows use the default horizontal native tab layout. Vertical/custom layouts, and mixed-DPI browser windows are not yet confirmed. Firefox is not supported. See [the QA record](QA-MATRIX.md) for what was measured and what was not.
+
+## What the two volume controls mean
+
+- **Taskbar:** adjusts the application's Windows Core Audio session volume, not the device's master volume. It needs an existing audio session and reliable process identification. Unknown/shared-host sessions are ignored if attribution is ambiguous.
+- **Browser tab:** adjusts the eligible HTML audio/video elements by a relative gain. At 100% the website player's own volume is unchanged. For example, 50% means half the player's original volume, not half the Windows master volume. The browser feature does not capture audio or boost beyond 100%.
+
+WebAudio-only apps, protected or special pages, inaccessible/new frames, closed shadow roots, and private/incognito windows are not guaranteed or are intentionally excluded. An ambiguous tab title or browser layout leaves wheel scrolling alone. The first notch on a cold hover can pass through until exact tab identity and media access are confirmed.
+
+## Design, privacy and permissions
+
+- Native Rust, Win32, UI Automation and Windows Core Audio; a separate hook and cached lookup avoid waiting on slow Windows volume writes.
+- Browser Edition uses authenticated local native messaging and a local loopback connection. No audio recording, microphone access, analytics, ads or remote browsing-data transmission. It reads tab identity/titles and window geometry locally to match the exact tab; it does not scrape page text.
+- Browser permissions: `tabs` for tab identity, `nativeMessaging` for the installed companion, `scripting` and HTTP/HTTPS host access to read/adjust media in the selected tab, and `storage` for local enabled/gain recovery state.
+- Windows 11 x64 was used for testing. Standard was previously tested with two taskbars, Discord, Steam, Spotify and browsers. Windows 10 and other taskbar replacements have not been verified. Standard and Browser Edition settings are separate; optional diagnostics are local only.
+
+## Build and test
+
+Install stable Rust for Windows (the original Windows build uses `x86_64-pc-windows-gnu`). From PowerShell:
+
+```powershell
+# Standard -> dist/ (default Cargo features)
+.\scripts\Build-Release.ps1
+
+# Browser Edition -> dist-browser/ (separate feature and target directory)
+.\scripts\Build-BrowserEdition.ps1
+```
+
+Run the isolated, non-desktop regression suite after building Browser Edition:
+
+```powershell
+.\scripts\Test-BrowserEdition.ps1
+```
+
+This covers the Standard pipeline, Browser Edition identity and IPC, native-host framing, mocked JavaScript media lifecycle, and a real host executable relay with a mock browser parent. Browser compatibility is verified separately using native Windows UI and actual browser processes. No live-user audio changes are required for these isolated checks.
+
+## License and credits
+
+MIT © 2026 Kykystas (Stanislav Kosolapov). See [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.txt).
 
 Thanks to [srmrkN/TaskbarVolumeControl](https://github.com/srmrkN/TaskbarVolumeControl), the original inspiration. This is a separate Rust rewrite developed from the behavior of an earlier installed version, not an official release or fork of the current upstream project. The upstream README describes an MIT license. No upstream executable, icon or C# source is bundled here.
-
-## По-русски
-
-Наведи курсор на иконку приложения на панели задач и крути колёсико: меняется громкость только этого приложения. Не нужно открывать обычный микшер. Чтобы добавить программу в автозапуск, распакуй архив и запусти `Enable-Autostart.bat`. Настроить шаг громкости можно правым кликом по бирюзовой иконке в трее.

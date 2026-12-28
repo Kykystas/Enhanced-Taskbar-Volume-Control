@@ -1,6 +1,10 @@
 /target/
 /dist/
+/dist-browser/
+/packages-browser/
+/target-browser/
 /research/
 /*.log
 *.tmp
 .env
+/packages-release/

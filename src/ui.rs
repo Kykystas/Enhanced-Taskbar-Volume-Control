@@ -215,7 +215,7 @@ unsafe fn tray_data(hwnd: HWND) -> NOTIFYICONDATAW {
         ..Default::default()
     };
     d.hIcon = app_icon();
-    let tip = wide("Enhanced Taskbar Volume Control");
+    let tip = wide(if cfg!(feature="browser-edition") {"ETVC Browser Edition"}else{"Enhanced Taskbar Volume Control"});
     d.szTip[..tip.len()].copy_from_slice(&tip);
     d
 }

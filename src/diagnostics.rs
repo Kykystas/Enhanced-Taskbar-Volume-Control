@@ -9,7 +9,7 @@ pub fn start(){
     if TX.set(tx).is_err(){return}
     let _=std::thread::Builder::new().name("latency-diagnostics".into()).spawn(move||{
         let path=std::env::var_os("APPDATA").map(std::path::PathBuf::from)
-            .unwrap_or_else(std::env::temp_dir).join("TaskbarVolumeControl").join("rust-latency.log");
+            .unwrap_or_else(std::env::temp_dir).join(if cfg!(feature="browser-edition"){"TaskbarVolumeControlBrowser"}else{"TaskbarVolumeControl"}).join("rust-latency.log");
         let mut lines=VecDeque::with_capacity(64);
         let mut changed=false;
         let mut last_write=std::time::Instant::now();
